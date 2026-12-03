@@ -18,6 +18,23 @@ const vigenere = {
   decrypt(input, key) {
     return transform(input, key, -1);
   },
+  *steps(input, key, mode) {
+    const text = normalizeAZ(input);
+    const direction = mode === 'encrypt' ? 1 : -1;
+
+    for (let index = 0; index < text.length; index += 1) {
+      const letter = text[index];
+      const value = letter.charCodeAt(0) - 65;
+      const keyLetter = key[index % key.length];
+      const shift = keyLetter.charCodeAt(0) - 65;
+      const result = mod(value + direction * shift, 26);
+      const output = String.fromCharCode(65 + result);
+
+      yield mode === 'encrypt'
+        ? `${index + 1}. P=${letter}(${value}), K=${keyLetter}(${shift}): C=(${value}+${shift}) mod 26=${result} -> ${output}`
+        : `${index + 1}. C=${letter}(${value}), K=${keyLetter}(${shift}): P=(${value}-${shift}) mod 26=${result} -> ${output}`;
+    }
+  },
 };
 
 function transform(input, key, direction) {

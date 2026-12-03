@@ -10,6 +10,10 @@ const elements = {
   decrypt: document.querySelector('#decrypt-button'),
   output: document.querySelector('#output'),
   outputStatus: document.querySelector('#output-status'),
+  stepsToggle: document.querySelector('#steps-toggle'),
+  stepsPanel: document.querySelector('#algorithm-steps-panel'),
+  stepsStatus: document.querySelector('#steps-status'),
+  algorithmSteps: document.querySelector('#algorithm-steps'),
   resultCard: document.querySelector('#result-card'),
   copy: document.querySelector('#copy-button'),
   download: document.querySelector('#download-button'),
@@ -250,8 +254,10 @@ export function focusOutput() {
 }
 
 export function setThemeButton(isDark) {
-  elements.theme.textContent = isDark ? 'Tema terang' : 'Tema gelap';
-  elements.theme.setAttribute('aria-label', isDark ? 'Beralih ke tema terang' : 'Beralih ke tema gelap');
+  const label = isDark ? 'Beralih ke tema terang' : 'Beralih ke tema gelap';
+  elements.theme.dataset.themeAction = isDark ? 'light' : 'dark';
+  elements.theme.setAttribute('aria-label', label);
+  elements.theme.title = label;
 }
 
 export function getElements() {

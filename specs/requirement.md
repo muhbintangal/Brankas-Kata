@@ -3,6 +3,7 @@
 **Riwayat revisi**
 - Revisi 1: versi awal. Enam cipher klasik, GUI web, input teks dan file, output dapat disalin atau diunduh.
 - Revisi 2: pemilih cipher diubah dari dropdown menjadi kartu (F-04), dan ditambahkan tema terang dan gelap (NF-05).
+- Revisi 3: F-29 menambahkan panel hitungan algoritma per karakter atau blok setelah operasi berhasil.
 
 ## 1. Tujuan
 Aplikasi web sederhana untuk mengenkripsi dan mendekripsi pesan dengan enam cipher klasik. Aplikasi ini menjadi luaran Project Akhir mata kuliah Kriptografi, Prodi Informatika, Departemen Teknik Elektronika. Semua proses berjalan di browser tanpa server.
@@ -70,6 +71,7 @@ Tidak termasuk:
 - **F-26** Padding X pada Playfair dan Hill tidak dihapus otomatis dari hasil dekripsi. Sesuai aturan asli, X tetap terlihat.
 - **F-27** Tombol Salin menyalin output ke clipboard. Tombol ini disembunyikan jika browser tidak mendukung clipboard.
 - **F-28** Hasil enkripsi Extended Vigenère ditampilkan dalam bentuk heksadesimal dan dapat diunduh sebagai file `.bin`. Dekripsi Extended menerima file `.bin` atau string heksadesimal.
+- **F-29** Setelah enkripsi atau dekripsi berhasil, pengguna dapat membuka panel "Lihat langkah" untuk melihat hitungan algoritma per karakter atau blok pada seluruh pesan. Panel dapat dibuka dan ditutup tanpa menjalankan ulang operasi.
 
 ## 5. Kebutuhan nonfungsional
 - **NF-01** Berjalan di browser modern (Chrome, Edge, atau Firefox versi terbaru) melalui server statis lokal.

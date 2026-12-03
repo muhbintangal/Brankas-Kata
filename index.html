@@ -1,82 +1,103 @@
 <!doctype html>
 <html lang="id">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Aplikasi pembelajaran untuk enam cipher klasik.">
-    <title>Kriptografi Klasik</title>
-    <link rel="stylesheet" href="css/style.css">
-    <script type="module" src="js/main.js"></script>
-  </head>
-  <body>
-    <main class="page">
-      <header class="page-header">
-        <div>
-          <h1>Kriptografi Klasik</h1>
-          <p>Ruang belajar untuk memahami cara kerja cipher klasik.</p>
-        </div>
-        <button class="button button-secondary theme-toggle" id="theme-toggle" type="button">
-          Tema gelap
-        </button>
-      </header>
 
-      <section aria-labelledby="cipher-heading">
-        <h2 id="cipher-heading">Pilih cara sandi</h2>
-        <div class="cipher-grid" id="cipher-list" aria-label="Pilihan cipher"></div>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Aplikasi pembelajaran untuk enam cipher klasik.">
+  <title>Kriptografi Klasik</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/main.js"></script>
+</head>
+
+<body>
+  <main class="page">
+    <header class="page-header">
+      <div>
+        <h1>Brankas Kata</h1>
+        <p>Ruang belajar untuk memahami cara kerja cipher klasik.</p>
+      </div>
+      <button class="button button-secondary theme-toggle" id="theme-toggle" type="button"
+        aria-label="Beralih ke tema gelap" title="Beralih ke tema gelap">
+        <svg class="theme-icon icon-sun" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path
+            d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42">
+          </path>
+        </svg>
+        <svg class="theme-icon icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M20.2 15.4A8.5 8.5 0 0 1 8.6 3.8 8.5 8.5 0 1 0 20.2 15.4Z"></path>
+        </svg>
+      </button>
+    </header>
+
+    <section aria-labelledby="cipher-heading">
+      <h2 id="cipher-heading">Pilih cara sandi</h2>
+      <div class="cipher-grid" id="cipher-list" aria-label="Pilihan cipher"></div>
+    </section>
+
+    <nav class="steps" aria-label="Urutan penggunaan">
+      <span>1 Kunci</span>
+      <span>2 Pesan</span>
+      <span>3 Hasil</span>
+    </nav>
+
+    <div class="workspace">
+      <section class="work-card input-card" aria-labelledby="key-heading">
+        <div class="section-block">
+          <h2 id="key-heading">Kunci</h2>
+          <div id="key-fields"></div>
+          <div id="visualization" class="visualization" hidden></div>
+        </div>
+
+        <div class="section-block message-section">
+          <h2 id="message-heading">Pesan</h2>
+          <label for="message-input">Tulis pesan</label>
+          <textarea id="message-input" rows="7" placeholder="Ketik atau tempel pesan di sini"></textarea>
+          <p id="file-info" class="helper-text" hidden></p>
+          <label class="file-picker" for="file-input">Pilih file</label>
+          <input id="file-input" class="visually-hidden" type="file">
+          <p id="message-error" class="error-message" role="alert" hidden></p>
+        </div>
+
+        <div class="actions">
+          <div class="action-item">
+            <button class="button button-primary" id="encrypt-button" type="button" disabled>
+              Enkripsi
+            </button>
+            <span>Ubah pesan jadi sandi</span>
+          </div>
+          <div class="action-item">
+            <button class="button button-secondary" id="decrypt-button" type="button" disabled>
+              Dekripsi
+            </button>
+            <span>Kembalikan sandi jadi pesan</span>
+          </div>
+        </div>
       </section>
 
-      <nav class="steps" aria-label="Urutan penggunaan">
-        <span>1 Kunci</span>
-        <span>2 Pesan</span>
-        <span>3 Hasil</span>
-      </nav>
-
-      <div class="workspace">
-        <section class="work-card input-card" aria-labelledby="key-heading">
-          <div class="section-block">
-            <h2 id="key-heading">Kunci</h2>
-            <div id="key-fields"></div>
-            <div id="visualization" class="visualization" hidden></div>
+      <section class="work-card output-card" id="result-card" aria-labelledby="result-heading" tabindex="-1">
+        <div class="output-header">
+          <h2 id="result-heading">Hasil</h2>
+          <div class="output-actions">
+            <button class="button button-secondary" id="copy-button" type="button">Salin</button>
+            <button class="button button-secondary" id="download-button" type="button" disabled>Unduh</button>
           </div>
-
-          <div class="section-block message-section">
-            <h2 id="message-heading">Pesan</h2>
-            <label for="message-input">Tulis pesan</label>
-            <textarea id="message-input" rows="7" placeholder="Ketik atau tempel pesan di sini"></textarea>
-            <p id="file-info" class="helper-text" hidden></p>
-            <label class="file-picker" for="file-input">Pilih file</label>
-            <input id="file-input" class="visually-hidden" type="file">
-            <p id="message-error" class="error-message" role="alert" hidden></p>
-          </div>
-
-          <div class="actions">
-            <div class="action-item">
-              <button class="button button-primary" id="encrypt-button" type="button" disabled>
-                Enkripsi
-              </button>
-              <span>Ubah pesan jadi sandi</span>
-            </div>
-            <div class="action-item">
-              <button class="button button-secondary" id="decrypt-button" type="button" disabled>
-                Dekripsi
-              </button>
-              <span>Kembalikan sandi jadi pesan</span>
-            </div>
-          </div>
+        </div>
+        <pre id="output" class="output-text" aria-live="polite">Hasil akan muncul di sini.</pre>
+        <p id="output-status" class="helper-text" aria-live="polite"></p>
+        <button class="button button-secondary steps-toggle" id="steps-toggle" type="button"
+          aria-expanded="false" aria-controls="algorithm-steps-panel" hidden>
+          Lihat langkah
+        </button>
+        <section class="algorithm-steps-panel" id="algorithm-steps-panel" aria-labelledby="steps-heading" hidden>
+          <h3 id="steps-heading">Langkah algoritma</h3>
+          <p class="helper-text" id="steps-status" aria-live="polite"></p>
+          <pre class="algorithm-steps" id="algorithm-steps"></pre>
         </section>
+      </section>
+    </div>
+  </main>
+</body>
 
-        <section class="work-card output-card" id="result-card" aria-labelledby="result-heading" tabindex="-1">
-          <div class="output-header">
-            <h2 id="result-heading">Hasil</h2>
-            <div class="output-actions">
-              <button class="button button-secondary" id="copy-button" type="button">Salin</button>
-              <button class="button button-secondary" id="download-button" type="button" disabled>Unduh</button>
-            </div>
-          </div>
-          <pre id="output" class="output-text" aria-live="polite">Hasil akan muncul di sini.</pre>
-          <p id="output-status" class="helper-text" aria-live="polite"></p>
-        </section>
-      </div>
-    </main>
-  </body>
 </html>

@@ -58,6 +58,37 @@ const hill = {
     }
     return transform(normalizeAZ(input), inverse);
   },
+  *steps(input, key, mode) {
+    const size = key.length;
+    const normalized = normalizeAZ(input);
+    let matrix = key;
+    let text = normalized;
+
+    if (mode === 'encrypt') {
+      text = normalized.padEnd(Math.ceil(normalized.length / size) * size, 'X');
+      if (text !== normalized) {
+        yield `Padding: ${normalized} -> ${text} (tambahkan X hingga panjang kelipatan ${size}).`;
+      }
+    } else {
+      matrix = matrixInverseMod26(key);
+      if (matrix === null) {
+        throw new Error('Matriks tidak invertibel (determinan tidak koprima dengan 26)');
+      }
+      yield `Matriks invers modulo 26: ${matrix.map((row) => `[${row.join(', ')}]`).join(' ')}`;
+    }
+
+    for (let offset = 0; offset < text.length; offset += size) {
+      const block = [...text.slice(offset, offset + size)]
+        .map((letter) => letter.charCodeAt(0) - 65);
+      for (let row = 0; row < size; row += 1) {
+        const terms = matrix[row].map((cell, column) => `${cell}*${block[column]}`);
+        const sum = matrix[row].reduce((total, cell, column) => total + cell * block[column], 0);
+        const value = mod(sum, 26);
+        const output = String.fromCharCode(65 + value);
+        yield `Blok ${Math.floor(offset / size) + 1}, baris ${row + 1}: (${terms.join(' + ')})=${sum} mod 26=${value} -> ${output}`;
+      }
+    }
+  },
 };
 
 function transform(text, matrix) {

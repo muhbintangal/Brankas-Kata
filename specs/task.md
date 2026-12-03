@@ -71,7 +71,7 @@ Batas pengumpulan: **30 Desember 2026**.
 - [x] **T-10 Layout dan pilihan cipher**
   - Acuan: `requirement.md` F-04, F-05, NF-04, NF-05, `design.md` bagian 9
   - Selesai jika: enam kartu cipher tampil dan kartu terpilih ditandai `aria-pressed`. Kolom kunci berubah sesuai pilihan. Tata letak sesuai layar 1024 px dan 375 px, dengan tema terang dan gelap (`design.md` bagian 9).
-  - Catatan hasil: Enam kartu dan kolom kunci dinamis tampil; kartu terpilih memakai `aria-pressed`. Tema sistem dan tombol ganti tema berfungsi.
+  - Catatan hasil: Enam kartu dan kolom kunci dinamis tampil; kartu terpilih memakai `aria-pressed`. Revisi atas permintaan pengguna menambahkan gradasi kartu yang lembut, sudut lebih membulat, tipografi sans-serif Trebuchet/Segoe UI, dan ikon tema aksesibel.
 
 - [x] **T-11 Input teks, output, dan tombol proses**
   - Acuan: `requirement.md` F-01, F-03, F-16, Alur A dan B
@@ -143,3 +143,8 @@ Batas pengumpulan: **30 Desember 2026**.
   - Acuan: luaran 6 pada pedoman tugas
   - Selesai jika: video direkam dan memperlihatkan keenam cipher, enkripsi, dekripsi, dan visualisasi.
   - Catatan hasil: Memerlukan perekaman video dan demo langsung oleh pengguna.
+
+- [x] **T-24 Langkah algoritma**
+  - Acuan: `requirement.md` F-29, `design.md` bagian 4 dan 9.3
+  - Selesai jika: tombol "Lihat langkah" muncul setelah operasi dan panel menampilkan hitungan per karakter/blok untuk keenam cipher. Panel dapat dibuka/tutup tanpa memproses ulang pesan.
+  - Catatan hasil: Setiap cipher menyediakan generator langkah; panel menampilkan rumus per karakter, byte, digraf, atau baris matriks dan hanya dibuat saat pertama dibuka. Rendering dilakukan bertahap tanpa membatasi jumlah langkah. Tes unit seluruh langkah lulus (10 file, 36 tes); alur buka/tutup panel diverifikasi di browser.

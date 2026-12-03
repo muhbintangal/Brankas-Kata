@@ -35,6 +35,10 @@ const state = {
   keyValidation: null,
   output: null,
   outputMode: null,
+  lastOperation: null,
+  stepsStarted: false,
+  stepsGeneration: 0,
+  stepsFrame: null,
 };
 
 renderCipherCards(ciphers, state.cipherId, selectCipher);
@@ -58,6 +62,7 @@ function bindApplicationEvents() {
   elements.decrypt.addEventListener('click', () => processMessage('decrypt'));
   elements.copy.addEventListener('click', handleCopy);
   elements.download.addEventListener('click', handleDownload);
+  elements.stepsToggle.addEventListener('click', toggleStepsPanel);
   elements.theme.addEventListener('click', toggleTheme);
 }
 
@@ -100,6 +105,8 @@ function handleKeyInput(event) {
 function selectCipher(cipherId) {
   state.cipherId = cipherId;
   state.output = null;
+  state.lastOperation = null;
+  resetStepsPanel();
   state.hillSize = 2;
   renderCipherCards(ciphers, cipherId, selectCipher);
   renderKeyFields(getCipher(cipherId));
@@ -276,6 +283,12 @@ function processMessage(mode) {
     const result = cipher[mode](input, validation.key);
     state.output = result;
     state.outputMode = mode;
+    state.lastOperation = {
+      cipherId: cipher.id,
+      input,
+      key: validation.key,
+      mode,
+    };
 
     if (cipher.alphabet === 256) {
       const displayed = mode === 'encrypt' || !isTextBytes(result)
@@ -286,11 +299,95 @@ function processMessage(mode) {
       const raw = result;
       setOutput(groupText(raw), raw, true);
     }
+    resetStepsPanel();
+    elements.stepsToggle.hidden = false;
     setOutputStatus(mode === 'encrypt' ? 'Enkripsi selesai.' : 'Dekripsi selesai.');
     focusOutput();
   } catch (error) {
     setOutputStatus(error instanceof Error ? error.message : 'Pesan tidak dapat diproses');
   }
+}
+
+function toggleStepsPanel() {
+  const isExpanded = elements.stepsToggle.getAttribute('aria-expanded') === 'true';
+  elements.stepsToggle.setAttribute('aria-expanded', String(!isExpanded));
+  elements.stepsToggle.textContent = isExpanded ? 'Lihat langkah' : 'Tutup langkah';
+  elements.stepsPanel.hidden = isExpanded;
+
+  if (!isExpanded && !state.stepsStarted) {
+    renderAlgorithmSteps();
+  }
+}
+
+function resetStepsPanel() {
+  state.stepsGeneration += 1;
+  if (state.stepsFrame !== null) {
+    cancelAnimationFrame(state.stepsFrame);
+    state.stepsFrame = null;
+  }
+  state.stepsStarted = false;
+  elements.stepsToggle.hidden = true;
+  elements.stepsToggle.setAttribute('aria-expanded', 'false');
+  elements.stepsToggle.textContent = 'Lihat langkah';
+  elements.stepsPanel.hidden = true;
+  elements.stepsStatus.textContent = '';
+  elements.algorithmSteps.replaceChildren();
+}
+
+function renderAlgorithmSteps() {
+  if (!state.lastOperation) {
+    return;
+  }
+
+  const { cipherId, input, key, mode } = state.lastOperation;
+  const generation = ++state.stepsGeneration;
+  const iterator = getCipher(cipherId).steps(input, key, mode)[Symbol.iterator]();
+  let count = 0;
+  let lastProgressCount = 0;
+  state.stepsStarted = true;
+  elements.algorithmSteps.replaceChildren();
+  elements.stepsStatus.textContent = 'Menyiapkan seluruh langkah...';
+
+  const renderBatch = () => {
+    if (generation !== state.stepsGeneration) {
+      return;
+    }
+
+    const startedAt = performance.now();
+    let chunk = '';
+    try {
+      while (chunk.length < 65536 && performance.now() - startedAt < 8) {
+        const next = iterator.next();
+        if (next.done) {
+          if (chunk) {
+            elements.algorithmSteps.append(document.createTextNode(chunk));
+          }
+          elements.stepsStatus.textContent = `${count.toLocaleString('id-ID')} langkah ditampilkan.`;
+          state.stepsFrame = null;
+          return;
+        }
+        chunk += `${next.value}\n`;
+        count += 1;
+      }
+
+      if (chunk) {
+        elements.algorithmSteps.append(document.createTextNode(chunk));
+      }
+      if (count - lastProgressCount >= 100000) {
+        elements.stepsStatus.textContent = `${count.toLocaleString('id-ID')} langkah dimuat...`;
+        lastProgressCount = count;
+      }
+      state.stepsFrame = requestAnimationFrame(renderBatch);
+    } catch (error) {
+      elements.stepsStatus.textContent = error instanceof Error
+        ? `Langkah tidak dapat ditampilkan: ${error.message}`
+        : 'Langkah tidak dapat ditampilkan.';
+      state.stepsStarted = false;
+      state.stepsFrame = null;
+    }
+  };
+
+  renderBatch();
 }
 
 function groupText(text) {

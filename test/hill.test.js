@@ -30,4 +30,14 @@ describe('Hill', () => {
       message: 'Setiap sel matriks harus bilangan bulat 0 sampai 25',
     });
   });
+
+  it('explains matrix-vector products for encryption and decryption', () => {
+    const { key } = hill.validateKey({ n: '2', sel: [['3', '3'], ['2', '5']] });
+    const encryption = [...hill.steps('AB', key, 'encrypt')].join('\n');
+    const decryption = [...hill.steps('DF', key, 'decrypt')].join('\n');
+
+    expect(encryption).toContain('3 mod 26=3 -> D');
+    expect(decryption).toContain('Matriks invers modulo 26: [15, 17] [20, 9]');
+    expect(decryption).toContain('130 mod 26=0 -> A');
+  });
 });

@@ -22,6 +22,56 @@ const playfair = {
   decrypt(input, square) {
     return transform(normalizeAZ(input).replaceAll('J', 'I'), square, -1);
   },
+  *steps(input, square, mode) {
+    if (!square || square.length !== 25) {
+      throw new Error('Kunci Playfair tidak valid');
+    }
+
+    const normalized = normalizeAZ(input);
+    const merged = normalized.replaceAll('J', 'I');
+    const text = mode === 'encrypt' ? prepareText(merged) : merged;
+    yield `Tabel kunci (baris per baris): ${square.match(/.{5}/g).join(' ')}`;
+    if (merged !== normalized) {
+      yield `Penggabungan huruf: ${normalized} -> ${merged} (J menjadi I).`;
+    }
+    if (mode === 'encrypt' && text !== merged) {
+      yield `Persiapan digraf: ${merged} -> ${text} (sisipkan atau tambahkan X bila perlu).`;
+    }
+
+    for (let index = 0; index < text.length; index += 2) {
+      const first = text[index];
+      const second = text[index + 1];
+      const firstIndex = square.indexOf(first);
+      const secondIndex = square.indexOf(second);
+      if (firstIndex < 0 || secondIndex < 0) {
+        continue;
+      }
+
+      const firstRow = Math.floor(firstIndex / 5);
+      const firstColumn = mod(firstIndex, 5);
+      const secondRow = Math.floor(secondIndex / 5);
+      const secondColumn = mod(secondIndex, 5);
+      const direction = mode === 'encrypt' ? 1 : -1;
+      let output;
+      let rule;
+
+      if (firstRow === secondRow) {
+        rule = 'baris sama';
+        output = square[firstRow * 5 + mod(firstColumn + direction, 5)]
+          + square[secondRow * 5 + mod(secondColumn + direction, 5)];
+      } else if (firstColumn === secondColumn) {
+        rule = 'kolom sama';
+        output = square[mod(firstRow + direction, 5) * 5 + firstColumn]
+          + square[mod(secondRow + direction, 5) * 5 + secondColumn];
+      } else {
+        rule = 'persegi panjang';
+        output = square[firstRow * 5 + secondColumn]
+          + square[secondRow * 5 + firstColumn];
+      }
+
+      yield `${index / 2 + 1}. ${first}${second} (${rule}) -> ${output}.`;
+    }
+  },
 };
 
 export function createSquare(key) {

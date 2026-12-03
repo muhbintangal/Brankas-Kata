@@ -19,4 +19,14 @@ describe('Affine', () => {
       field: 'b',
     });
   });
+
+  it('shows the affine formula and modular inverse in its calculation steps', () => {
+    const { key } = affine.validateKey({ a: '5', b: '8' });
+    const encryption = [...affine.steps('A', key, 'encrypt')].join('\n');
+    const decryption = [...affine.steps('I', key, 'decrypt')].join('\n');
+
+    expect(encryption).toContain('E(A)= (5*0+8) mod 26=8 -> I');
+    expect(decryption).toContain('a^-1=21');
+    expect(decryption).toContain('D(I)=21*(8-8) mod 26=0 -> A');
+  });
 });

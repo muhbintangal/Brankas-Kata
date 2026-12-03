@@ -20,4 +20,13 @@ describe('Playfair', () => {
     expect(encrypted).toBe('GATLMZCLRQXA');
     expect(playfair.decrypt(encrypted, key)).toBe('INSTRUMENTSX');
   });
+
+  it('explains the digraph rule used for encryption and decryption', () => {
+    const { key } = playfair.validateKey({ key: 'MONARCHY' });
+    const encryption = [...playfair.steps('MO', key, 'encrypt')].join('\n');
+    const decryption = [...playfair.steps('ON', key, 'decrypt')].join('\n');
+
+    expect(encryption).toContain('MO (baris sama) -> ON');
+    expect(decryption).toContain('ON (baris sama) -> MO');
+  });
 });

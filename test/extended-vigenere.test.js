@@ -28,4 +28,13 @@ describe('Extended Vigenère', () => {
     expect(() => hexToBytes('0g')).toThrow('Format heksadesimal tidak valid');
     expect(() => hexToBytes('abc')).toThrow('Format heksadesimal tidak valid');
   });
+
+  it('shows the byte arithmetic for each input byte', () => {
+    const { key } = extendedVigenere.validateKey({ key: 'A' });
+    const steps = [...extendedVigenere.steps(Uint8Array.from([0, 255]), key, 'encrypt')];
+
+    expect(steps).toHaveLength(2);
+    expect(steps.join('\n')).toContain('00 + 41 mod 256 = 41');
+    expect(steps.join('\n')).toContain('ff + 41 mod 256 = 40');
+  });
 });

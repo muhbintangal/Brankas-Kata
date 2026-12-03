@@ -42,6 +42,29 @@ const affine = {
     }
     return transform(input, (value) => mod(inverse * (value - key.b), 26));
   },
+  *steps(input, key, mode) {
+    const text = normalizeAZ(input);
+    const inverse = mode === 'decrypt' ? modInverse(key.a) : null;
+    if (mode === 'decrypt' && inverse === null) {
+      throw new Error(INVALID_A_MESSAGE);
+    }
+    if (mode === 'decrypt') {
+      yield `Invers modular: a^-1=${inverse}, karena ${key.a} * ${inverse} mod 26 = 1.`;
+    }
+
+    for (let index = 0; index < text.length; index += 1) {
+      const letter = text[index];
+      const value = letter.charCodeAt(0) - 65;
+      const result = mode === 'encrypt'
+        ? mod(key.a * value + key.b, 26)
+        : mod(inverse * (value - key.b), 26);
+      const output = String.fromCharCode(65 + result);
+
+      yield mode === 'encrypt'
+        ? `${index + 1}. E(${letter})= (${key.a}*${value}+${key.b}) mod 26=${result} -> ${output}`
+        : `${index + 1}. D(${letter})=${inverse}*(${value}-${key.b}) mod 26=${result} -> ${output}`;
+    }
+  },
 };
 
 function transform(input, operation) {

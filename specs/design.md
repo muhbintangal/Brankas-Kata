@@ -5,6 +5,9 @@ Dokumen ini menjelaskan struktur folder, modul, antarmuka fungsi cipher, dan atu
 **Riwayat revisi**
 - Revisi 1: versi awal.
 - Revisi 2: bagian 9 (tampilan) ditulis ulang dengan kartu pilihan cipher, palet terang dan gelap, dan ubin huruf. Alur antarmuka (bagian 8) disesuaikan.
+- Revisi 3: seluruh tipografi memakai sans-serif; kontrol tema memakai ikon dengan nama aksesibel.
+- Revisi 4: kartu memakai gradasi mint lembut, sudut lebih membulat, dan font sans-serif yang lebih ramah mengikuti referensi visual.
+- Revisi 5: hasil operasi menyediakan panel langkah algoritma per karakter atau blok.
 
 ## 1. Struktur folder
 
@@ -84,6 +87,7 @@ Setiap cipher di `ciphers/` mengekspor objek dengan bentuk yang sama:
   validateKey(rawKey) → { ok: true, key } | { ok: false, message },
   encrypt(input, key) → string (alphabet 26) | Uint8Array (alphabet 256),
   decrypt(input, key) → string (alphabet 26) | Uint8Array (alphabet 256),
+  steps(input, key, mode) → iterable<string>,
 }
 ```
 
@@ -91,6 +95,7 @@ Aturan antarmuka:
 - `rawKey` adalah objek dengan nilai dari setiap `keyFields`, dalam bentuk string.
 - `validateKey` harus dipanggil sebelum `encrypt` atau `decrypt`. `key` yang dikembalikan sudah dalam bentuk siap pakai.
 - `encrypt` dan `decrypt` tidak menerima kunci mentah dari GUI.
+- `steps` menghasilkan rincian hitungan satu karakter atau blok per item dan tidak mengakses DOM.
 - Untuk cipher 26 huruf, `input` sudah dinormalisasi oleh pemanggil (`main.js`) dengan `normalizeAZ`. Fungsi cipher tetap aman jika menerima input mentah.
 - Error saat proses ditangkap dan ditampilkan sebagai pesan. Error tidak dibiarkan membeku halaman.
 
@@ -153,7 +158,7 @@ Nilai `keyFields` per cipher:
 
 ## 9. Tampilan dan tata letak
 
-Arah desain: meja kerja yang tenang. Suasananya diambil dari mockup acuan: latar mint lembut, kartu putih dengan sudut membulat, dan tombol utama yang jelas. Yang tidak dipakai: gradasi di setiap elemen, kartu yang seragam, dan label huruf kapital.
+Arah desain: meja kerja yang tenang dan tidak kaku. Suasananya mengikuti referensi visual: latar mint lembut, gradasi tipis pada kartu, sudut membulat, dan font sans-serif yang ramah. Gradasi dipakai sebagai kedalaman permukaan, bukan hiasan di setiap elemen.
 
 ### 9.1 Palet
 
@@ -169,30 +174,33 @@ Semua warna disimpan sebagai variabel CSS di `:root` pada `css/style.css`. Kompo
 | `--highlight-bg` | `#F3C969` | `#5C4A1A` | sorotan: J menjadi I, padding X, sel yang baru berubah |
 | `--highlight-text` | `#163B39` | `#F6E3B0` | teks di atas sorotan |
 | `--error` | `#B4493D` | `#F08A7E` | pesan error, selalu disertai ikon dan teks |
+| `--card-gradient` | putih ke mint pucat | hijau tua ke teal gelap | permukaan kartu |
+| `--selected-gradient` | teal transparan bertingkat | teal transparan bertingkat | kartu cipher terpilih |
 
 Mode gelap tidak memakai hitam murni. Kartu dibuat sedikit lebih terang dari latar agar hierarki tetap terlihat. Setiap pasangan teks dan latar diuji kontrasnya 4,5:1 sebelum dipakai (T-19).
 
 ### 9.2 Huruf
 
-- **Newsreader** (serif): judul halaman, nama cipher pada kartu, dan judul kolom hasil.
-- **Figtree** (sans): label, teks biasa, keterangan, dan tombol.
-- Hasil cipher memakai Figtree dengan jarak huruf 0,2 em dan dikelompokkan per lima huruf, seperti cara sandi klasik ditulis.
+- Seluruh teks memakai keluarga sans-serif ramah: `"Trebuchet MS"`, `"Segoe UI"`, `Arial`, lalu fallback sans-serif.
+- Hasil cipher memakai sans-serif dengan jarak huruf 0,2 em dan dikelompokkan per lima huruf, seperti cara sandi klasik ditulis.
+- Judul menggunakan bobot tebal dan sedikit jarak huruf negatif; seluruh teks tetap sans-serif.
 - Skala: 16 px untuk isi, 14 px untuk keterangan, 20 px untuk subjudul, dan 28 px untuk judul. Panjang baris dijaga di bawah 80 karakter.
 
 ### 9.3 Komponen
 
-- **Kartu cipher**: enam kartu dalam grid 3 kolom (lebar 768 px ke atas) atau 2 kolom (di bawah 768 px). Tiap kartu berisi nama cipher dan satu baris keterangan. Kartu terpilih memakai `aria-pressed="true"`, border 2 px `--primary`, dan latar `--primary` dengan transparansi 12%.
+- **Kartu cipher**: enam kartu dalam grid 3 kolom (lebar 768 px ke atas) atau 2 kolom (di bawah 768 px). Tiap kartu berisi nama cipher dan satu baris keterangan. Kartu memakai gradasi `--card-gradient` dan sudut membulat. Kartu terpilih memakai `aria-pressed="true"`, border 2 px `--primary`, dan gradasi `--selected-gradient`.
 - **Langkah**: "1 Kunci", "2 Pesan", "3 Hasil". Ini hanya penanda posisi, bukan navigasi, karena alurnya memang berurutan.
-- **Kartu Kunci dan Pesan** (kiri) dan **kartu Hasil** (kanan). Kartu Hasil memuat teks hasil serta tombol Salin dan Unduh.
+- **Kartu Kunci dan Pesan** (kiri) dan **kartu Hasil** (kanan). Kartu memakai gradasi `--card-gradient`, sudut membulat, dan bayangan lembut. Kartu Hasil memuat teks hasil serta tombol Salin dan Unduh.
+- **Langkah algoritma**: setelah hasil tersedia, tombol "Lihat langkah" membuka/tutup panel di bawah hasil. Panel menampilkan tahapan dan hitungan per karakter atau blok untuk seluruh input; langkah dihasilkan hanya saat panel pertama kali dibuka dan ditambahkan bertahap agar halaman tetap responsif untuk input besar.
 - **Tombol Enkripsi dan Dekripsi**: tinggi 48 px. Di bawah tiap tombol ada keterangan: "Ubah pesan jadi sandi" dan "Kembalikan sandi jadi pesan". Teks tombol tidak memakai panah.
-- **Ubin huruf**: matriks Playfair 5×5 dan matriks Hill n×n ditampilkan sebagai ubin. Sel 48 px dengan huruf Figtree tebal 20 px. Sel yang baru berubah disorot `--highlight-bg` selama 600 ms. Efek ini dimatikan jika pengguna mengaktifkan "kurangi gerak".
+- **Ubin huruf**: matriks Playfair 5×5 dan matriks Hill n×n ditampilkan sebagai ubin. Sel 48 px dengan huruf sans-serif tebal 20 px. Sel yang baru berubah disorot `--highlight-bg` selama 600 ms. Efek ini dimatikan jika pengguna mengaktifkan "kurangi gerak".
 - **Pesan error**: diletakkan di bawah field yang bersangkutan, dengan ikon dan teks, serta `role="alert"`.
 - **Fokus keyboard**: outline 3 px `--primary` dengan jarak 2 px dari elemen.
 
 ### 9.4 Tata letak
 
 ```
-Kriptografi Klasik                                  [Tema]
+Kriptografi Klasik                                  [ikon tema]
 
 Pilih cara sandi
 ┌──────────┐ ┌──────────┐ ┌──────────┐
@@ -222,7 +230,7 @@ Pilih cara sandi
 ### 9.5 Tema
 
 - Tema mengikuti `prefers-color-scheme` secara default.
-- Tombol di header mengganti tema terang dan gelap.
+- Tombol ikon di header mengganti tema terang dan gelap; nama aksesibelnya menjelaskan tema tujuan.
 - Pilihan tema tidak disimpan ke localStorage. Halaman kembali mengikuti pengaturan sistem saat dimuat ulang.
 
 ### 9.6 Prinsip
@@ -235,7 +243,7 @@ Pilih cara sandi
 
 ### 9.7 Yang dihindari
 
-- Gradasi sebagai hiasan.
+- Gradasi kuat atau berkontras tinggi; gunakan gradasi lembut hanya pada permukaan kartu.
 - Label huruf kapital.
 - Nomor dekoratif. Nomor hanya dipakai pada langkah 1 sampai 3 karena alurnya berurutan.
 - Panah di teks tombol.

@@ -19,4 +19,15 @@ describe('Vigenère standar', () => {
   it('rejects a key without A-Z letters', () => {
     expect(vigenere.validateKey({ key: '123 !' }).ok).toBe(false);
   });
+
+  it('explains each character calculation for encryption and decryption', () => {
+    const { key } = vigenere.validateKey({ key: 'BC' });
+    const encryptionSteps = [...vigenere.steps('AB', key, 'encrypt')].join('\n');
+    const decryptionSteps = [...vigenere.steps('BD', key, 'decrypt')].join('\n');
+
+    expect(encryptionSteps).toContain('P=A(0), K=B(1)');
+    expect(encryptionSteps).toContain('C=(0+1) mod 26=1 -> B');
+    expect(decryptionSteps).toContain('C=D(3), K=C(2)');
+    expect(decryptionSteps).toContain('P=(3-2) mod 26=1 -> B');
+  });
 });

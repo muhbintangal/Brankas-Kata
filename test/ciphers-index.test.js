@@ -9,6 +9,7 @@ describe('cipher registry', () => {
         validateKey: expect.any(Function),
         encrypt: expect.any(Function),
         decrypt: expect.any(Function),
+        steps: expect.any(Function),
         keyFields: expect.any(Array),
       }));
       expect(getCipher(cipher.id)).toBe(cipher);
