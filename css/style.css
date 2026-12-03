@@ -9,11 +9,13 @@
   --highlight-text: #163B39;
   --error: #B4493D;
   --border: #A7C7BE;
+  --card-border: #FFFFFF;
   --muted: #3D615D;
   --selected-bg: rgb(31 111 104 / 12%);
   --card-gradient: linear-gradient(135deg, #FFFFFF 0%, #F7FCFA 52%, #DDF3EC 100%);
   --selected-gradient: linear-gradient(135deg, rgb(31 111 104 / 12%), rgb(95 196 184 / 25%));
   --shadow: 0 8px 24px rgb(22 59 57 / 7%);
+  --card-shadow: 0 6px 20px rgb(22 59 57 / 6%);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -28,11 +30,13 @@
     --highlight-text: #F6E3B0;
     --error: #F08A7E;
     --border: #42625D;
+    --card-border: rgb(255 255 255 / 20%);
     --muted: #B7CCC7;
     --selected-bg: rgb(95 196 184 / 14%);
     --card-gradient: linear-gradient(135deg, #203B37 0%, #172B29 60%, #1D3733 100%);
     --selected-gradient: linear-gradient(135deg, rgb(95 196 184 / 12%), rgb(95 196 184 / 26%));
     --shadow: 0 8px 24px rgb(0 0 0 / 15%);
+    --card-shadow: 0 6px 20px rgb(0 0 0 / 12%);
   }
 }
 
@@ -47,11 +51,13 @@
   --highlight-text: #F6E3B0;
   --error: #F08A7E;
   --border: #42625D;
+  --card-border: rgb(255 255 255 / 20%);
   --muted: #B7CCC7;
   --selected-bg: rgb(95 196 184 / 14%);
   --card-gradient: linear-gradient(135deg, #203B37 0%, #172B29 60%, #1D3733 100%);
   --selected-gradient: linear-gradient(135deg, rgb(95 196 184 / 12%), rgb(95 196 184 / 26%));
   --shadow: 0 8px 24px rgb(0 0 0 / 15%);
+  --card-shadow: 0 6px 20px rgb(0 0 0 / 12%);
 }
 
 :root[data-theme="light"] {
@@ -141,16 +147,18 @@ p {
   min-height: 82px;
   padding: 14px 16px;
   border: 1px solid var(--border);
+  border-color: var(--card-border);
   border-radius: 18px;
   background: var(--card-gradient);
   color: var(--text);
   text-align: left;
   cursor: pointer;
+  box-shadow: var(--card-shadow);
   transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
 }
 
 .cipher-card[aria-pressed="true"] {
-  border: 2px solid var(--primary);
+  border: 2px solid var(--card-border);
   background: var(--selected-gradient);
   box-shadow: 0 8px 18px var(--selected-bg);
 }
@@ -195,9 +203,10 @@ p {
   min-width: 0;
   padding: 24px;
   border: 1px solid var(--border);
+  border-color: var(--card-border);
   border-radius: 24px;
   background: var(--card-gradient);
-  box-shadow: var(--shadow);
+  box-shadow: var(--card-shadow);
 }
 
 .section-block + .section-block {
@@ -401,6 +410,7 @@ textarea {
   margin-top: 16px;
   padding: 16px;
   border: 1px solid var(--border);
+  border-color: var(--card-border);
   border-radius: 16px;
   background: var(--surface);
 }
